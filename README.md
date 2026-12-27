@@ -27,7 +27,7 @@ See [Architecture](docs/architecture.md) and [Roadmap](docs/roadmap.md).
 
 - Windows 10 and Windows 11
 - x64 first; ARM64 can be evaluated later
-- .NET 8 / WPF for the desktop application (subject to build validation)
+- .NET 10 LTS / WPF for the desktop application
 
 ## Development principles
 
