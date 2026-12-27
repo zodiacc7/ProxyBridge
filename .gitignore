@@ -1,0 +1,29 @@
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Logs and local settings
+*.log
+*.local.json
+.env
+.env.*
+
+# Packages
+*.nupkg
+*.snupkg
+
+# OS
+.DS_Store
+Thumbs.db
