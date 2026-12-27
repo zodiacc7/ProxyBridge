@@ -1,1 +1,6 @@
-build: pin .NET 10 SDK feature band
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  }
+}
