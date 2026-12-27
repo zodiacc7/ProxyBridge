@@ -1,8 +1,12 @@
 $ErrorActionPreference = "Stop"
 
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$isAdmin = ([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $adapters = @(Get-NetAdapter -IncludeHidden | Select-Object Name, InterfaceDescription, InterfaceGuid, ifIndex, Status)
 $routes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue | Select-Object InterfaceIndex, InterfaceAlias, NextHop, RouteMetric, State)
 $routes6 = @(Get-NetRoute -AddressFamily IPv6 -DestinationPrefix "::/0" -ErrorAction SilentlyContinue | Select-Object InterfaceIndex, InterfaceAlias, NextHop, RouteMetric, State)
+$profiles = @(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Select-Object Name, InterfaceAlias, InterfaceIndex, NetworkCategory, IPv4Connectivity, IPv6Connectivity)
+$icsService = Get-Service -Name SharedAccess -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType
 $connections = @()
 $manager = $null
 
@@ -62,9 +66,12 @@ catch {
 [pscustomobject]@{
     CollectedAt = (Get-Date).ToString("o")
     ComputerName = $env:COMPUTERNAME
-    IsAdministrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    IsAdministrator = $isAdmin
+    IcsService = $icsService
+    NetworkProfiles = $profiles
     Adapters = $adapters
     DefaultRoutesIPv4 = $routes
     DefaultRoutesIPv6 = $routes6
+    IcsEnumerationCount = $connections.Count
     IcsConnections = $connections
 } | ConvertTo-Json -Depth 6
