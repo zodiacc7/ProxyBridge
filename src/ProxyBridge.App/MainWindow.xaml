@@ -1,1 +1,46 @@
-feat: add initial application shell
+<Window x:Class="ProxyBridge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ProxyBridge"
+        Width="760"
+        Height="560"
+        MinWidth="640"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#10151D"
+        Foreground="#E8EDF5">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="ProxyBridge" FontSize="30" FontWeight="SemiBold"/>
+            <TextBlock Text="Share your local SOCKS5 connection over Wi-Fi Hotspot"
+                       Margin="0,6,0,0" Foreground="#9BA9BA" FontSize="14"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,28,0,0" Padding="16"
+                Background="#1B2633" CornerRadius="8">
+            <StackPanel>
+                <TextBlock Text="Development build" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="The network engine is not connected yet. No routes, DNS settings, firewall rules, or hotspot settings have been changed."
+                           Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#B8C5D4"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="Network integration is under development"
+                       FontSize="18" FontWeight="SemiBold" TextAlignment="Center"/>
+            <TextBlock Text="The first milestone is validating a dedicated tunnel as the hotspot upstream without changing the PC's default route."
+                       Margin="0,12,0,0" MaxWidth="520" TextWrapping="Wrap"
+                       TextAlignment="Center" Foreground="#9BA9BA"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="3" Text="ProxyBridge · Windows 10 / 11"
+                   Foreground="#718096" HorizontalAlignment="Right"/>
+    </Grid>
+</Window>
