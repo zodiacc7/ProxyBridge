@@ -21,7 +21,7 @@ The host computer's own default route must remain unchanged. The design must als
 
 This repository is at the architecture and prototype-planning stage. No working tunnel, hotspot controller, installer, or release has been implemented yet. Network behavior will not be described as supported until it has been tested on Windows 10 and Windows 11.
 
-See [Architecture](docs/architecture.md) and [Roadmap](docs/roadmap.md).
+See [Architecture](docs/architecture.md), [Roadmap](docs/roadmap.md), and the [ICS feasibility probe](docs/ics-prototype.md). The read-only inventory script is [tools/ics-probe.ps1](tools/ics-probe.ps1).
 
 ## Target platform
 
