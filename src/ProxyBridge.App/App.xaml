@@ -1,0 +1,1 @@
+feat: add WPF application entry point
