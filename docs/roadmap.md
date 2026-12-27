@@ -4,6 +4,9 @@
 
 - [x] Create repository and document core requirements.
 - [x] Identify the host-default-route regression as a critical design risk.
+- [x] Confirm from Microsoft documentation that ICS can select public/private connections and that NCM_TUNNEL is among the potentially shareable media types.
+- [x] Add a read-only ICS/network inventory probe.
+- [ ] Run the inventory on the target Windows 11 machine and identify the actual Wintun and hotspot interfaces.
 - [ ] Prototype whether Windows ICS / Mobile Hotspot can use a Wintun adapter as its upstream without changing the host default route.
 - [ ] Confirm supported desktop control surfaces for hotspot configuration and client enumeration.
 - [ ] Confirm tun2socks SOCKS5 TCP and UDP behavior, process lifecycle, and redistribution terms.
