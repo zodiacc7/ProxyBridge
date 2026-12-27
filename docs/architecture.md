@@ -13,12 +13,16 @@ Phone / client
     v
 Windows Mobile Hotspot
     |
-    | ICS / forwarding
+    | ICS private connection
     v
-Dedicated upstream path for hotspot traffic
+ICS NAT / forwarding
+    |
+    | ICS public connection
+    v
+Wintun TUN adapter
     |
     v
-TUN adapter + tun2socks
+tun2socks
     |
     | SOCKS5 CONNECT / UDP ASSOCIATE (if supported)
     v
@@ -34,7 +38,13 @@ This is a target architecture, not a verified implementation.
 
 Do not install a system-wide default route through the TUN adapter as the first implementation. Standard tun2socks Windows examples show assigning an address to Wintun and adding a default route through it. That is useful for a full-device VPN, but it can capture the host's own traffic and recreate the failure observed in an earlier prototype.
 
-The preferred experiment is to make the TUN adapter the *upstream interface used by ICS for the hotspot*, while leaving the host's physical default route untouched. This must be validated on real Windows 10/11 systems: Mobile Hotspot's selected upstream adapter, ICS behavior with a TUN interface, packet forwarding, DNS, and teardown are all potential compatibility risks.
+The preferred experiment is to make the TUN adapter the *public connection used by ICS for the hotspot*, while the hotspot's Wi-Fi interface is the private connection. The host's physical default route must remain untouched.
+
+Microsoft's documented ICS API exposes public/private connection selection. Its shared-connections guidance lists NCM_TUNNEL as a potentially shareable media type, provided the connection does not have the NCCF_INCOMING_ONLY characteristic. Wintun may or may not be exposed by Windows as an eligible NCM_TUNNEL connection on a particular system; this must be measured, not assumed.
+
+The repository includes a read-only inventory script at `tools/ics-probe.ps1`. See [ICS feasibility probe](ics-prototype.md). It inspects adapter metadata, default routes, and ICS connection state without changing the network.
+
+This documented API path is promising but does not prove that Mobile Hotspot will forward client traffic through Wintun on every supported Windows build. The next step is a reversible, real-machine prototype with packet capture and before/after route checks.
 
 If Windows ICS cannot reliably use the TUN adapter as the upstream, evaluate a WFP-based per-interface forwarding design before considering any global route changes. Do not silently fall back to routing all host traffic through the tunnel.
 
@@ -57,9 +67,9 @@ The first candidate is `xjasonlyu/tun2socks`. Its documentation describes forwar
 
 ### Hotspot and ICS
 
-The Windows `NetworkOperatorTetheringManager` API exposes tethering controls and client information, but Microsoft documents important access restrictions: the API is intended for mobile operator apps and specially privileged UWP apps. It must not be assumed available to an ordinary desktop WPF application.
+The `NetworkOperatorTetheringManager` API is restricted to mobile operator apps and specially privileged UWP apps; it must not be assumed available to an ordinary desktop WPF application.
 
-The practical implementation must compare supported Windows controls (including documented command-line/system interfaces and ICS COM APIs) and verify that it can select the intended upstream adapter, set SSID/password, enumerate clients, and reliably stop/restore sharing.
+The practical implementation will evaluate the documented ICS COM API for selecting the public and private connections. Hotspot start/stop, SSID/password configuration, and client enumeration remain separate compatibility questions and must be tested on Windows 10/11.
 
 ### DNS
 
@@ -92,8 +102,9 @@ DNS from hotspot clients must follow the tunnel path. The design must avoid send
 - tun2socks documentation: https://xjasonlyu.github.io/tun2socks/docs/
 - tun2socks Windows example: https://xjasonlyu.github.io/tun2socks/docs/getting-started/examples/
 - tun2socks releases: https://github.com/xjasonlyu/tun2socks/releases
-- Microsoft tethering API namespace and restrictions: https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators
-- Microsoft tethering access point configuration: https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.networkoperatortetheringaccesspointconfiguration
+- ICS shared connections: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ics/shared-connections
+- ICS API overview: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ics/internet-connection-sharing-and-internet-connection-firewall-interfaces
+- WFP overview: https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform
 
 ## Decision log
 
@@ -102,8 +113,8 @@ DNS from hotspot clients must follow the tunnel path. The design must avoid send
 | UI | C# / WPF | Proposed |
 | TUN driver | Wintun | Candidate |
 | Packet engine | xjasonlyu/tun2socks | Candidate |
-| Hotspot control | ICS / Mobile Hotspot integration | Needs Windows prototype |
-| Routing | Per-hotspot upstream; no host-wide default route | Mandatory constraint |
+| Hotspot control | ICS COM API + Windows Mobile Hotspot | Feasibility prototype required |
+| Routing | ICS public connection = TUN; no host-wide default route | Mandatory constraint |
 | TCP | Required | Not implemented |
 | UDP | Desired; capability-dependent | Not implemented |
 | DNS leak prevention | Required | Not implemented |
