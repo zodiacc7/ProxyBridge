@@ -1,1 +1,7 @@
-feat: add WPF application entry point
+using System.Windows;
+
+namespace ProxyBridge.App;
+
+public partial class App : Application
+{
+}
